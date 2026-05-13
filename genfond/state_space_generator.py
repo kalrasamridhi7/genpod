@@ -474,16 +474,17 @@ def get_observable_variables(domain: Domain) -> list[str]:
     return observable_variables
 
 def get_updated_true_observation(true_observation: set[Predicate], state, action, grounding):
-    #log.debug(f"update true observation for action {action.name} with current true observation {true_observation}")
+    log.debug(f"update true observation for action {action.name} with current true observation {true_observation}")
     new_true_observation = true_observation.copy()
     s = apply_effect(state, And(*true_observation), grounding)
-    #log.debug(f"State after applying true observation effects: {state_to_string(s)}")
+    log.debug(f"State after applying true observation effects: {state_to_string(s)}")
     s_a = apply_action_effect(s, action, grounding)
     if (s - s_a) & true_observation:
-        #collect K_pos literals
+        log.debug(f"s-s_a: {state_to_string(s - s_a)}, true_observation: {state_to_string(true_observation)}")
         for obs in true_observation:
             for l in (s_a - s):
-                if obs.name == l.name:
+                log.debug(f"Checking if {obs.name} == {l.name}")
+                if obs.name == l.name or ( obs.name[6:] == l.name[6:] and obs.terms == l.terms):
                     new_true_observation.remove(obs)
                     new_true_observation.add(l)
     log.debug(f"Updated true observation from {true_observation} to {new_true_observation} after applying action {action.name}")

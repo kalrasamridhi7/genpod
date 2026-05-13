@@ -56,6 +56,7 @@
         (not (wumpus-at p2-1))
         (at p1-1)
         (alive)
+        (not (fired))
     )
     (:goal (killed))
 )

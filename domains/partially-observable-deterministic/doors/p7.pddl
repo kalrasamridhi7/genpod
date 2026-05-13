@@ -100,5 +100,5 @@
         (opened p5-1) (opened p5-2) (opened p5-3) (opened p5-4) (opened p5-5) (opened p5-6) (opened p5-7)
         (opened p7-1) (opened p7-2) (opened p7-3) (opened p7-4) (opened p7-5) (opened p7-6) (opened p7-7)
     )
-    (:goal (at p7-1))
+    (:goal (at p7-7))
 )

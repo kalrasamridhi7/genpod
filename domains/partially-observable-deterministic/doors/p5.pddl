@@ -104,7 +104,7 @@
         ;(even c4)
 
         (need-start)
-        (at p1-3)
+        (at p1-1)
 
         (opened p1-1)
         (opened p1-2)

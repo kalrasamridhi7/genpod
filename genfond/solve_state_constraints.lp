@@ -10,4 +10,4 @@ safe_action(I, S1, A) :- state(I, S1), trans(I, S1, A, _), alive(I, S2) : trans(
 crit_state(I, S2) :- alive(I, S1), trans(I, S1, _, S2), not alive(I, S2).
 :- alive(I1, S1), crit_state(I2, S2), not bool_dist(I1, S1, I2, S2).
 
-%#show crit_state/2.
+#show crit_state/2.

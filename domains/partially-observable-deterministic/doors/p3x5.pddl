@@ -69,7 +69,7 @@
         ;(even c4)
 
         (need-start)
-        (at p1-2)
+        (at p1-1)
 
         (opened p1-1)
         (opened p1-2)

@@ -55,6 +55,7 @@
         (at p1-1)
         (alive)
         (not (killed))
+        (not (fired))
     )
     (:goal (killed))
 )

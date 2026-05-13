@@ -129,7 +129,7 @@ def main():
             print("Error: Number of combinations must be an integer")
             sys.exit(1)
     else:
-        num_combinations = 25
+        num_combinations = 100
     
     # Generate output filename if not provided
     if len(sys.argv) >= 4:

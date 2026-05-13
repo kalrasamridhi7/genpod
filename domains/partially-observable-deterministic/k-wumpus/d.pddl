@@ -9,12 +9,15 @@
         (killed)
         (stench ?p - pos)
         (alive)
+        (fired)
     )
 
     (:state-variable (adj-var ?p ?q - pos) (adj ?p ?q))
     (:state-variable (agent-pos) (forall (?p - pos) (at ?p)))                           
     (:state-variable (wumpus-at-var) (forall (?p - pos) (wumpus-at ?p)))
-    (:obs-variable (stench-var ?p - pos) (stench ?p))                             ; binary variable
+    (:obs-variable (stench-var ?p - pos) (stench ?p))                     ; binary variable
+    (:state-variable (killed-var) (killed))
+    (:state-variable (fired-var) (fired))
 
     (:sensing-model
         :parameters (?j - pos)
@@ -46,7 +49,7 @@
 
     (:action kill
         :parameters (?p1 ?p2 - pos)
-        :precondition (and (adj ?p1 ?p2) (at ?p1) (wumpus-at ?p2) (not (need-start)))
-        :effect (killed)
+        :precondition (and (adj ?p1 ?p2) (at ?p1) (not (fired)) (not (need-start)))
+        :effect (and (fired) (when (wumpus-at ?p2) (killed)))
     )
 )

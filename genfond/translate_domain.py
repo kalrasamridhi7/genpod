@@ -13,6 +13,7 @@ from genfond.ground import ground_domain_predicates, inverse_literal, ground_sta
 from genfond.partially_observable_problem import PartiallyObservableProblem
 
 log = logging.getLogger(__name__)
+GROUND_INSTANCE_GROUP_FACTOR = 2
 
 class K_Translator:
     """A translator that translates a domain and problem to K-translation."""
@@ -49,29 +50,41 @@ class K_Translator:
 
         for problem in self.original_problems:
             ground_predicates = ground_domain_predicates(domain, problem)
-            translated_problem = Problem(
-                name=problem.name,
-                domain=self.translated_domain,
-                objects=problem.objects,
-                init=self._get_problem_init(problem),
-                goal=self.k_translate_formula(problem.goal),
-                requirements=problem.requirements
-            )
+            init=self._get_problem_init(problem)
+            goal=self.k_translate_formula(problem.goal)
 
             if hidden_predicates is not None:
                 log.debug(f"Adding hidden predicates for problem {problem.name}")
                 # add hidden predicates for the problem
-                translated_hidden_predicates[problem.name] = []
-                for formula_set in hidden_predicates.get(problem.name, []):
+                for i, formula_set in enumerate(hidden_predicates.get(problem.name, [])):
+                    if i == 0:
+                        translated_list = []
                     for fact in formula_set:
                         # Extract the predicate from the formula (handle both Predicate and Not(Predicate))
                         pred = fact.argument if isinstance(fact, Not) else fact
                         if pred not in ground_predicates:
                             raise ValueError(f"Hidden predicate {pred} is not a grounded predicate in the domain. {ground_predicates}")
                     translated_set = {self.k_translate_formula(fact) for fact in formula_set}
-                    translated_hidden_predicates[problem.name].append(translated_set)
-                self.translated_problems.append(PartiallyObservableProblem(translated_problem, translated_hidden_predicates[problem.name]))
+                    translated_list.append(translated_set)
+                    if i % GROUND_INSTANCE_GROUP_FACTOR == GROUND_INSTANCE_GROUP_FACTOR - 1 or i == len(hidden_predicates.get(problem.name, [])) - 1:
+                        translated_problem = Problem(
+                                    name=problem.name + f"_{i}",
+                                    domain=self.translated_domain,
+                                    objects=problem.objects,
+                                    init=init,
+                                    goal=goal,
+                                    requirements=problem.requirements
+                                )
+                        self.translated_problems.append(PartiallyObservableProblem(translated_problem, translated_list))
             else:
+                translated_problem = Problem(
+                                    name=problem.name,
+                                    domain=self.translated_domain,
+                                    objects=problem.objects,
+                                    init=init,
+                                    goal=goal,
+                                    requirements=problem.requirements
+                                )
                 self.translated_problems.append(PartiallyObservableProblem(translated_problem, []))
 
     def k_translate_formula(self, formula: Formula) -> Formula:
