@@ -484,7 +484,7 @@ def get_updated_true_observation(true_observation: set[Predicate], state, action
         for obs in true_observation:
             for l in (s_a - s):
                 log.debug(f"Checking if {obs.name} == {l.name}")
-                if obs.name == l.name or ( obs.name[6:] == l.name[6:] and obs.terms == l.terms):
+                if obs.name == l.name:
                     new_true_observation.remove(obs)
                     new_true_observation.add(l)
     log.debug(f"Updated true observation from {true_observation} to {new_true_observation} after applying action {action.name}")

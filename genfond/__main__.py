@@ -122,6 +122,8 @@ def main():
     k_translator = K_Translator(orig_domain, orig_problems, hidden_state_predicates)
     domain = k_translator.translated_domain
     problems = k_translator.translated_problems
+    for problem in problems:
+        log.info(f"Problem {problem.name} has {len(problem.objects)} objects and {len(problem.init)} initial facts")
     name = args.name if args.name else domain.name
     log.info("Starting policy generation for domain {}".format(name))
     log.info(f"Generating policies of type {args.type}")

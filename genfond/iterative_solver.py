@@ -113,6 +113,7 @@ def solve_iteratively(
 ) -> tuple[Optional[Policy | DatalogPolicy], list[Problem], dict[str, str | int | float]]:
     policy = None
     problems.sort(key=lambda p: len(p.objects))
+    log.info(f"Solving {len(problems)} problems iteratively: {pnames(problems)}")
     total_solve_cpu_time = 0.0
     best_solve_cpu_time = 0.0
     best_solve_wall_time = 0.0

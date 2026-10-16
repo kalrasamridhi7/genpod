@@ -66,16 +66,16 @@ class K_Translator:
                             raise ValueError(f"Hidden predicate {pred} is not a grounded predicate in the domain. {ground_predicates}")
                     translated_set = {self.k_translate_formula(fact) for fact in formula_set}
                     translated_list.append(translated_set)
-                    if i % GROUND_INSTANCE_GROUP_FACTOR == GROUND_INSTANCE_GROUP_FACTOR - 1 or i == len(hidden_predicates.get(problem.name, [])) - 1:
-                        translated_problem = Problem(
-                                    name=problem.name + f"_{i}",
-                                    domain=self.translated_domain,
-                                    objects=problem.objects,
-                                    init=init,
-                                    goal=goal,
-                                    requirements=problem.requirements
-                                )
-                        self.translated_problems.append(PartiallyObservableProblem(translated_problem, translated_list))
+                    #if i % GROUND_INSTANCE_GROUP_FACTOR == GROUND_INSTANCE_GROUP_FACTOR - 1 or i == len(hidden_predicates.get(problem.name, [])) - 1:
+                translated_problem = Problem(
+                            name=problem.name,
+                            domain=self.translated_domain,
+                            objects=problem.objects,
+                            init=init,
+                            goal=goal,
+                            requirements=problem.requirements
+                        )
+                self.translated_problems.append(PartiallyObservableProblem(translated_problem, translated_list))
             else:
                 translated_problem = Problem(
                                     name=problem.name,

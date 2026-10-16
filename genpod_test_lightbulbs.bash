@@ -11,7 +11,7 @@ cd /u/samridhi.kalra/master_thesis/genpod/
 source /u/samridhi.kalra/.cache/pypoetry/virtualenvs/genfond-yn4YVXNL-py3.10/bin/activate
 
 
-python -m genfond  domains/partially-observable-deterministic/lightbulbs/{d.pddl,p2.pddl,p3.pddl,p5.pddl} -o output_policies/lightbulbs_genplan.pickle -l logs/output/output_lightbulbs_genplan.log --train-set domains/partially-observable-deterministic/lightbulbs/{p2_hidden.pddl,p3_hidden.pddl,p5_hidden.pddl} --stats output/lightbulbs_stats_genplan
+python -m genfond  domains/partially-observable-deterministic/lightbulbs/{d.pddl,p2.pddl,p3.pddl,p5.pddl} -o output_policies/lightbulbs_all_states.pickle -l logs/output/output_lightbulbs_all_states.log --train-set domains/partially-observable-deterministic/lightbulbs/{p2_hidden.pddl,p3_hidden.pddl,p5_hidden.pddl} --stats output/lightbulbs_stats_all_states
 
 #python -m genfond  domains/partially-observable-deterministic/doors/{d.pddl,p2x5.pddl,p5x3.pddl,p3.pddl,p5.pddl,p7.pddl} -o output/doors_benchmark.pickle -l logs/output/output_doors_benchmark.log --min-complexity 6 --max-complexity 30 --train-set domains/partially-observable-deterministic/doors/{p2x5_hidden.pddl,p5x3_hidden.pddl,p3_hidden.pddl,p5_hidden.pddl,p7_hidden.pddl} --test-set domains/partially-observable-deterministic/doors/{p2x5_test.pddl,p5x3_test.pddl,p3_test.pddl,p5_test.pddl,p7_test.pddl} --stats output/doors_stats
 
