@@ -1,0 +1,5 @@
+(define (problem p3)
+    (:hidden (rotten e1) (not (rotten e2)) (not (rotten e3)))
+    (:hidden (not (rotten e1)) (rotten e2) (not (rotten e3)))
+    (:hidden (not (rotten e1)) (not (rotten e2)) (rotten e3))
+)

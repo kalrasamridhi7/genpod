@@ -13,7 +13,7 @@ from genfond.ground import ground_domain_predicates, inverse_literal, ground_sta
 from genfond.partially_observable_problem import PartiallyObservableProblem
 
 log = logging.getLogger(__name__)
-GROUND_INSTANCE_GROUP_FACTOR = 2
+GROUND_INSTANCE_GROUP_FACTOR = 1
 
 class K_Translator:
     """A translator that translates a domain and problem to K-translation."""
@@ -56,9 +56,8 @@ class K_Translator:
             if hidden_predicates is not None:
                 log.debug(f"Adding hidden predicates for problem {problem.name}")
                 # add hidden predicates for the problem
+                translated_list = []
                 for i, formula_set in enumerate(hidden_predicates.get(problem.name, [])):
-                    if i == 0:
-                        translated_list = []
                     for fact in formula_set:
                         # Extract the predicate from the formula (handle both Predicate and Not(Predicate))
                         pred = fact.argument if isinstance(fact, Not) else fact
@@ -66,16 +65,30 @@ class K_Translator:
                             raise ValueError(f"Hidden predicate {pred} is not a grounded predicate in the domain. {ground_predicates}")
                     translated_set = {self.k_translate_formula(fact) for fact in formula_set}
                     translated_list.append(translated_set)
-                    if i % GROUND_INSTANCE_GROUP_FACTOR == GROUND_INSTANCE_GROUP_FACTOR - 1 or i == len(hidden_predicates.get(problem.name, [])) - 1:
-                        translated_problem = Problem(
-                                    name=problem.name + f"_{i}",
-                                    domain=self.translated_domain,
-                                    objects=problem.objects,
-                                    init=init,
-                                    goal=goal,
-                                    requirements=problem.requirements
-                                )
-                        self.translated_problems.append(PartiallyObservableProblem(translated_problem, translated_list))
+                if GROUND_INSTANCE_GROUP_FACTOR <= 0:
+                    raise ValueError("GROUND_INSTANCE_GROUP_FACTOR must be greater than 0")
+
+                for i in range(0, len(translated_list), GROUND_INSTANCE_GROUP_FACTOR):
+                    translated_group = translated_list[i:i + GROUND_INSTANCE_GROUP_FACTOR]
+                    log.debug(
+                        f"Creating translated problem {problem.name}_{i} "
+                        f"with hidden predicates group: {translated_group}"
+                    )
+                    translated_problem = Problem(
+                                name=problem.name + f"_{i}",
+                                domain=self.translated_domain,
+                                objects=problem.objects,
+                                init=init,
+                                goal=goal,
+                                requirements=problem.requirements
+                            )
+                    self.translated_problems.append(
+                        PartiallyObservableProblem(translated_problem, translated_group)
+                    )
+                    log.debug(
+                        f"Created translated problem {translated_problem.name} "
+                        f"with hidden predicates group: {translated_group}"
+                    )
             else:
                 translated_problem = Problem(
                                     name=problem.name,

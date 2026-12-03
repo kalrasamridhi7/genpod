@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#SBATCH --partition=rleap_gpu_24gb
+#SBATCH --partition=rleap_cpu
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=64000
 #SBATCH --time=2-00
@@ -17,7 +17,7 @@ source /u/samridhi.kalra/.cache/pypoetry/virtualenvs/genfond-yn4YVXNL-py3.10/bin
 
 #python -m genfond  -v domains/partially-observable-deterministic/doors/{d.pddl,p2x5.pddl,p5x3.pddl,p3.pddl,p5.pddl} -o output/doors_benchmark.pickle -l logs/output/output_doors_benchmark.log --min-complexity 6 --max-complexity 30 --train-set domains/partially-observable-deterministic/doors/{p2x5_hidden.pddl,p5x3_hidden.pddl,p3_hidden.pddl,p5_hidden.pddl} --test-set domains/partially-observable-deterministic/doors/{p2x5_test.pddl,p5x3_test.pddl,p3_test.pddl,p5_test.pddl} --stats output/doors_stats
 
-python -m genfond  domains/partially-observable-deterministic/binary-search/{d.pddl,p05.pddl,p06.pddl,p07.pddl,p08.pddl,p09.pddl,p10.pddl} -o output/binary_search_genplan.pickle -l logs/output/output_binary_search_genplan.log  --max-complexity 20 --train-set domains/partially-observable-deterministic/binary-search/{p05_hidden.pddl,p06_hidden.pddl,p07_hidden.pddl,p08_hidden.pddl,p09_hidden.pddl,p10_hidden.pddl} --test-set domains/partially-observable-deterministic/binary-search/{p05_test.pddl,p06_test.pddl,p07_test.pddl,p08_test.pddl,p09_test.pddl,p10_test.pddl} --stats output/binary_search_stats_genplan
+python -m genfond  domains/partially-observable-deterministic/binary-search/{d.pddl,p05.pddl,p06.pddl,p07.pddl,p08.pddl,p09.pddl,p10.pddl} -o output/binary_search_icaps.pickle -l logs/output/output_binary_search_icaps.log  --max-complexity 20 --train-set domains/partially-observable-deterministic/binary-search/{p05_hidden.pddl,p06_hidden.pddl,p07_hidden.pddl,p08_hidden.pddl,p09_hidden.pddl,p10_hidden.pddl} --test-set domains/partially-observable-deterministic/binary-search/{p05_test.pddl,p06_test.pddl,p07_test.pddl,p08_test.pddl,p09_test.pddl,p10_test.pddl} --stats output/stats_icaps27
 
 #python -m genfond  domains/partially-observable-deterministic/localize/{d.pddl,p3.pddl,p5.pddl,p7.pddl,p9.pddl,p11.pddl,p13.pddl,p15.pddl,p17.pddl} -o output/localize2.pickle -l logs/output/output_localize.log --min-complexity 6 --max-complexity 25 --train-set domains/partially-observable-deterministic/localize/{p3_hidden.pddl,p5_hidden.pddl,p7_hidden.pddl,p9_hidden.pddl,p11_hidden.pddl,p13_hidden.pddl,p15_hidden.pddl,p17_hidden.pddl} --test-set domains/partially-observable-deterministic/localize/{p3_test.pddl,p5_test.pddl,p7_test.pddl,p9_test.pddl,p11_test.pddl,p13_test.pddl,p15_test.pddl,p17_test.pddl} --stats output/localize_stats
 

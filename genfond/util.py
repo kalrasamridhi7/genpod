@@ -3,6 +3,9 @@ from pddl.logic import Predicate
 from pddl.logic.base import Not, Formula
 from pddl.logic.terms import Term, Constant
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 
 def _parse_formulas(content: str) -> list:
     """

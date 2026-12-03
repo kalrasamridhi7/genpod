@@ -105,25 +105,25 @@
     (:action move-up
         :parameters ()
         :precondition (not (need-start))
-        :effect (and (forall (?j - pos ?i - pos) (when (and (up-of ?i ?j) (at ?i) (possible ?j)) (and (at ?j) (not (at ?i))))))
+        :effect (and (forall (?j - pos ?i - pos) (when (and (up-of ?i ?j) (at ?i) (possible ?j)) (at ?j))))
     )
 
     (:action move-down
         :parameters ()
         :precondition (not (need-start))
-        :effect (and (forall (?j - pos ?i - pos) (when (and (down-of ?i ?j) (at ?i) (possible ?j)) (and (at ?j) (not (at ?i))))))
+        :effect (and (forall (?j - pos ?i - pos) (when (and (down-of ?i ?j) (at ?i) (possible ?j)) (at ?j))))
     )
 
     (:action move-left
         :parameters ()
         :precondition (not (need-start))
-        :effect (and (forall (?j - pos ?i - pos) (when (and (left-of ?i ?j) (at ?i) (possible ?j)) (and (at ?j) (not (at ?i))))))
+        :effect (and (forall (?j - pos ?i - pos) (when (and (left-of ?i ?j) (at ?i) (possible ?j)) (at ?j))))
     )
 
     (:action move-right
         :parameters ()
         :precondition (not (need-start))
-        :effect (and (forall (?j - pos ?i - pos) (when (and (right-of ?i ?j) (at ?i) (possible ?j)) (and (at ?j) (not (at ?i))))))
+        :effect (and (forall (?j - pos ?i - pos) (when (and (right-of ?i ?j) (at ?i) (possible ?j)) (at ?j))))
     )
 )
 

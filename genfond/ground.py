@@ -5,7 +5,7 @@ from pddl.action import Action
 from pddl.core import Domain, Problem
 from pddl.custom_types import name as name_type
 from pddl.logic import Predicate, Variable, SensingModel
-from pddl.logic.base import And, BinaryOp, Formula, UnaryOp, QuantifiedCondition, ForallCondition, ExistsCondition, Or
+from pddl.logic.base import And, BinaryOp, Formula, UnaryOp, QuantifiedCondition, ForallCondition, ExistsCondition, Or, Not
 from pddl.logic.effects import When
 from pddl.logic.functions import BinaryFunction, NumericFunction, NumericValue
 from pddl.logic.predicates import EqualTo
@@ -99,14 +99,54 @@ def _check_types(constant: Constant, variable: Variable, type_dict: dict[TypeTag
     return any(_is_subtype(constant.type_tag, v_type, type_dict) for v_type in variable.type_tags)
 
 
-def ground_action(domain: Domain, problem: Problem, action, grounding: tuple[Constant]) -> Optional[Action]:
+
+def check_formula_unsatisfiable(formula: Formula, init: Formula, static_predicates: set[Predicate]) -> bool:
+    if isinstance(formula, And):
+        return any(check_formula_unsatisfiable(op, init, static_predicates) for op in formula.operands)
+    if isinstance(formula, Not):
+        if isinstance(formula.argument, Predicate):
+            if formula.argument.name not in static_predicates:
+                return False 
+            if formula.argument in init:
+                return True
+            return False
+    if isinstance(formula, Predicate):
+        if formula.name in static_predicates and formula not in init:
+            return True
+    return False
+
+def cleanup_action_effect(effect: Formula, init: Formula, static_predicates: set[Predicate]) -> Formula:
+    if isinstance(effect, And):
+        #print(f"Cleaning up effect: {effect}")
+        cleaned_operands = [cleanup_action_effect(op, init, static_predicates) for op in effect.operands]
+        cleaned_operands = [op for op in cleaned_operands if op is not None]
+        return And(*cleaned_operands)
+    elif isinstance(effect, When):
+        if check_formula_unsatisfiable(effect.condition, init, static_predicates):
+            print(f"Removing unsatisfiable effect: {effect}")
+            return None
+        else:
+            print(f"Keeping effect: {effect}")
+            return effect
+    else:
+        return effect
+
+def ground_action(domain: Domain, problem: Problem, action, grounding: tuple[Constant], static_predicates: set[Predicate]) -> Optional[Action]:
     if not isinstance(action, Action):
         action = [a for a in domain.actions if a.name == action][0]
     mapping = dict(zip(action.parameters, grounding))
     if not all(_check_types(c, v, domain.types) for v, c in mapping.items()):
         return None
     ground_precondition = _ground_formula(action.precondition, mapping)
+    if check_formula_unsatisfiable(ground_precondition, problem.init, static_predicates):
+        return None
     ground_effect = _ground_formula(action.effect, mapping, domain, problem)
+    #print(f"cleaning up effect for action {action.name}")
+    #cleanup_effect = cleanup_action_effect(ground_effect, problem.init, static_predicates)
+    #print(f"new action effect for action {action.name}: {cleanup_effect}")
+    #if cleanup_effect is None:
+    #   return None
+    #compiled_action_effect = compile_action_effect(cleanup_effect)
     return Action(
         action.name,
         parameters=grounding,
@@ -115,12 +155,98 @@ def ground_action(domain: Domain, problem: Problem, action, grounding: tuple[Con
     )
 
 
-def ground(domain: Domain, problem: Problem) -> list[Action]:
+def _matched_condition_literal(condition: Formula, predicate_name: str) -> Optional[Predicate]:
+    if isinstance(condition, Predicate) and condition.name == predicate_name:
+        return condition
+    if isinstance(condition, And):
+        return next(
+            (
+                cond
+                for cond in condition.operands
+                if isinstance(cond, Predicate) and cond.name == predicate_name
+            ),
+            None,
+        )
+    return None
+
+
+def _inverse_condition_literals(condition: Formula) -> list[Predicate]:
+    if not isinstance(condition, And):
+        return []
+    literals: list[Predicate] = []
+    for cond in condition.operands:
+        if isinstance(cond, Predicate) and (cond.name.startswith("K_pos_") or cond.name.startswith("K_neg_")):
+            literals.append(inverse_literal(cond))
+    return literals
+
+
+def compile_action_effect(effect: Formula) -> Formula:
+    print(f"Compiling action effects")
+    if isinstance(effect, When):
+        if not (isinstance(effect.effect, Predicate) and effect.effect.name.startswith("K_pos_")):
+            return effect
+        matched_literal = _matched_condition_literal(effect.condition, effect.effect.name)
+        if matched_literal is None:
+            return effect
+        return And(effect, inverse_literal(matched_literal))
+
+    if not isinstance(effect, And):
+        return effect
+
+    additions: list[Formula] = []
+    for rule in effect.operands:
+        if not isinstance(rule, When):
+            continue
+        if not (isinstance(rule.effect, Predicate) and rule.effect.name.startswith("K_pos_")):
+            continue
+        #print(f"Compiling rule with effect: {rule.effect}")
+        predicate_name = rule.effect.name
+        matched_literal = _matched_condition_literal(rule.condition, predicate_name)
+        if matched_literal is None:
+            continue
+        competitor_rules = list(
+                r
+                for r in effect.operands
+                if r is not rule
+                and isinstance(r, When)
+                and isinstance(r.effect, Predicate)
+                and r.effect.name == matched_literal.name
+                and r.effect.terms == matched_literal.terms
+            )
+        if len(competitor_rules) == 1:
+            new_rule = When(
+                inverse_literal(rule.effect),
+                inverse_literal(matched_literal),
+            )
+            print("adding new rule: ", new_rule)
+            additions.append(new_rule)
+        if len(competitor_rules) > 0:
+            for competitor_rule in competitor_rules:
+                print(f"compiling competitor rule {competitor_rule}")
+                inverse_literals = _inverse_condition_literals(competitor_rule.condition)
+                if inverse_literals:
+                    new_rule = When(
+                        And(
+                            *[cond for cond in rule.condition.operands if cond != matched_literal],
+                            *inverse_literals,
+                        ),
+                        inverse_literal(matched_literal),
+                    )
+                    #print("adding new rule: ", new_rule)
+                    additions.append(new_rule)
+        #print("no competitor rule found, adding inverse literal: ", inverse_literal(matched_literal))
+        additions.append(inverse_literal(matched_literal))
+
+    if not additions:
+        return effect
+    return And(effect, *additions)
+
+def ground(domain: Domain, problem: Problem, static_predicates: set[Predicate]) -> list[Action]:
     constants = domain.constants | problem.objects
     operators = []
     for action in domain.actions:
         for grounding in itertools.product(constants, repeat=len(action.parameters)):
-            op = ground_action(domain, problem, action, grounding)
+            op = ground_action(domain, problem, action, grounding, static_predicates)
             if op:
                 operators.append(op)
     return sorted(operators, key=lambda a: (a.name, a.parameters))
@@ -201,12 +327,40 @@ def inverse_literal(literal: Predicate) -> Predicate:
     else:
         raise ValueError("Literal must be a K_pos_ or K_neg_ literal.")
 
+def get_static_predicates(domain: Domain, problem: Problem) -> set[str]:
+    static_predicates = set()
+    changed_predicates = set()
+    for action in domain.actions:
+        changed = get_changed_predicates(action.effect)
+        changed_predicates.update(changed)
+    domain_predicate_names = {pred.name for pred in domain.predicates}
+    static_predicates = {pred for pred in domain_predicate_names if pred not in changed_predicates}
+    print(f"Static predicates: {static_predicates}")
+    return static_predicates
+
+def get_changed_predicates(effect: Formula) -> set[Predicate]:
+    changed_predicates = set()
+    if isinstance(effect, Predicate):
+        changed_predicates.add(effect.name)
+        changed_predicates.add(inverse_literal(effect).name)
+    elif isinstance(effect, UnaryOp):
+        changed_predicates.update(get_changed_predicates(effect.argument))
+    elif isinstance(effect, When):
+        changed_predicates.update(get_changed_predicates(effect.effect))
+    elif isinstance(effect, And):
+        for sub_effect in effect.operands:
+            changed_predicates.update(get_changed_predicates(sub_effect))
+    elif isinstance(effect, ForallCondition) or isinstance(effect, ExistsCondition):
+        changed_predicates.update(get_changed_predicates(effect.condition))
+    return changed_predicates
+
 class Grounding:
     def __init__(self, domain: Domain, problem: PartiallyObservableProblem):
         self.domain = domain
         self.problem = problem
-        self.grounded_actions = ground(domain, problem)
+        self.static_predicates = get_static_predicates(domain, problem)
         self.grounded_predicates = ground_domain_predicates(domain, problem)
+        self.grounded_actions = ground(domain, problem, self.static_predicates)
         self.grounded_sensing_models = ground_sensing_models(domain, problem)
         self.grounded_state_variables = ground_state_variables(domain, problem, self.grounded_predicates, False)
         self.grounded_observable_variables = ground_state_variables(domain, problem, self.grounded_predicates, True)

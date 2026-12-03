@@ -13,16 +13,16 @@ logging.basicConfig(level=logging.DEBUG, filename='output1.log', filemode='w')
 
 def main():
     logger.info("test_domain_translation executed as script")
-    domain = parse_domain("domains/partially-observable-deterministic/lightbulbs/d.pddl")
-    #domain = parse_domain("domains/partially-observable-deterministic/medpks/d.pddl")
-    problem = parse_problem("domains/partially-observable-deterministic/lightbulbs/p2.pddl")
-    #problem = parse_problem("domains/partially-observable-deterministic/medpks/p10.pddl")
-    hidden_predicates = parse_hidden_state_predicates(["domains/partially-observable-deterministic/lightbulbs/p2_hidden.pddl"])
+    domain = parse_domain("domains/partially-observable-deterministic/omelette/d.pddl")
+    #domain = parse_domain("domains/partially-observable-deterministic/localize/d.pddl")
+    problem = parse_problem("domains/partially-observable-deterministic/omelette/p3.pddl")
+    #problem = parse_problem("domains/partially-observable-deterministic/localize/p5.pddl")
+    hidden_predicates = parse_hidden_state_predicates(["domains/partially-observable-deterministic/omelette/p3_hidden.pddl"])
     #hidden_predicates = None
+    #hidden_predicates = parse_hidden_state_predicates(["domains/partially-observable-deterministic/localize/p5_hidden.pddl"])
     k_translator = K_Translator(domain, [problem], hidden_predicates)
     translated_domain = k_translator.translated_domain
-    translated_problem = k_translator.translated_problems[0]
-    graph = generate_state_space(translated_domain, translated_problem)
+    graph = generate_state_space(translated_domain, k_translator.translated_problems[2])
     print(f"Generated state space with {len(graph.nodes)} nodes")
     return 0
 

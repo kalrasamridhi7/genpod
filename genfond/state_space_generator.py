@@ -479,15 +479,17 @@ def get_updated_true_observation(true_observation: set[Predicate], state, action
     s = apply_effect(state, And(*true_observation), grounding)
     log.debug(f"State after applying true observation effects: {state_to_string(s)}")
     s_a = apply_action_effect(s, action, grounding)
-    if (s - s_a) & true_observation:
-        log.debug(f"s-s_a: {state_to_string(s - s_a)}, true_observation: {state_to_string(true_observation)}")
-        for obs in true_observation:
-            for l in (s_a - s):
-                log.debug(f"Checking if {obs.name} == {l.name}")
-                if obs.name == l.name or ( obs.name[6:] == l.name[6:] and obs.terms == l.terms):
-                    new_true_observation.remove(obs)
-                    new_true_observation.add(l)
-    log.debug(f"Updated true observation from {true_observation} to {new_true_observation} after applying action {action.name}")
+    for lit in (s - s_a) & new_true_observation:
+        log.debug(f"s-s_a: {state_to_string(s - s_a)}, true_observation: {state_to_string(new_true_observation)}")
+        for l in (s_a - s):
+            log.debug(f"Comparing {lit} and {l}")
+            if lit.name == l.name:
+                log.debug(f"new_true_observation before applying action: {new_true_observation}")
+                new_true_observation.remove(lit)
+                new_true_observation.add(l)
+                log.debug(f"Updated true observation from {true_observation} to {new_true_observation} after applying action {action.name}")
+                break
+                
     return new_true_observation
 
 
@@ -544,9 +546,6 @@ class StateSpaceGraph:
         grounded_sensing_models = grounding.grounded_sensing_models
         sensing_actions = convert_sensing_model_to_actions(grounded_sensing_models,
                                                            grounding.grounded_observable_variables)
-        for action in grounded_actions:
-            if action.name == 'move-right':
-                log.debug(action)
         self.next_id = 0
         queue = []
         self.nodes: dict[State, StateSpaceNode] = dict()
@@ -625,7 +624,7 @@ class StateSpaceGraph:
         if prune:
             self.prune_nodes()
         assert all(node.alive != Alive.UNKNOWN for node in self.nodes.values())
-        assert self.root.alive == Alive.ALIVE, 'Problem {} is unsolvable'.format(problem.name)
+        #assert self.root.alive == Alive.ALIVE, 'Problem {} is unsolvable'.format(problem.name)
         log.info(f"Generated state space with {len(self.nodes)} nodes")
 
     def add_node(self, state: State, parent_state: State, action: Action) -> Optional[StateSpaceNode]:

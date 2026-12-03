@@ -1,5 +1,5 @@
 (define (domain doors) 
-    (:requirements :strips :typing :existential-preconditions :partial-observability)
+    (:requirements :strips :typing :existential-preconditions :partial-observability :disjunctive-preconditions)
     (:types row col pos)
     (:predicates
         (adj ?i ?j - pos)              ; (static) vertical and right-horizontal adjacency of positions

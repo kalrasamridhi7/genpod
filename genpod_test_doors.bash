@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#SBATCH --partition=rleap_gpu_24gb
+#SBATCH --partition=rleap_cpu
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=64000
 #SBATCH --time=2-00
@@ -15,7 +15,7 @@ source /u/samridhi.kalra/.cache/pypoetry/virtualenvs/genfond-yn4YVXNL-py3.10/bin
 
 #python -m genfond domains/partially-observable-deterministic/wumpus/d_no_pit.pddl domains/partially-observable-deterministic/wumpus/p2x3/p2x3_no_pit.pddl -o output_policies/wumpus_new_lp.pickle -l logs/output/output_wumpus_new_lp.log --min-complexity 10 --max-complexity 25 --train-set domains/partially-observable-deterministic/wumpus/p2x3/p2x3_no_pit_hidden.pddl --test-set domains/partially-observable-deterministic/wumpus/p2x3/p2x3_no_pit_hidden.pddl
 
-python -m genfond  -v domains/partially-observable-deterministic/doors/{d.pddl,p2x5.pddl,p5x3.pddl,p3.pddl,p3x5.pddl,p5.pddl} -o output/doors_benchmark.pickle -l logs/output/output_doors_benchmark.log --min-complexity 6 --max-complexity 30 --train-set domains/partially-observable-deterministic/doors/{p2x5_hidden.pddl,p5x3_hidden.pddl,p3_hidden.pddl,p3x5_hidden.pddl,p5_hidden.pddl} --test-set domains/partially-observable-deterministic/doors/{p2x5_test.pddl,p5x3_test.pddl,p3_test.pddl,p3x5_test.pddl,p5_test.pddl} --stats output/doors_stats --dump-failed-policies
+python -m genfond domains/partially-observable-deterministic/doors/{d.pddl,p2x5.pddl,p5x3.pddl,p3.pddl,p3x5.pddl,p5.pddl} -o output/doors_icaps.pickle -l logs/output/output_doors_icaps.log --min-complexity 6 --max-complexity 30 --train-set domains/partially-observable-deterministic/doors/{p2x5_hidden.pddl,p5x3_hidden.pddl,p3_hidden.pddl,p3x5_hidden.pddl,p5_hidden.pddl} --test-set domains/partially-observable-deterministic/doors/{p2x5_test.pddl,p5x3_test.pddl,p3_test.pddl,p3x5_test.pddl,p5_test.pddl} --stats output/stats_icaps27
 
 #python -m genfond  domains/partially-observable-deterministic/binary-search/{d.pddl,p05.pddl,p10.pddl,p50.pddl} -o output/binary_search2.pickle -l logs/output/output_binary_search.log --min-complexity 6 --max-complexity 20 --train-set domains/partially-observable-deterministic/binary-search/{p05_hidden.pddl,p10_hidden.pddl,p50_hidden.pddl} --test-set domains/partially-observable-deterministic/binary-search/{p05_test.pddl,p10_test.pddl,p50_test.pddl} --stats output/binary_search_stats
 

@@ -1,4 +1,5 @@
 (define (problem p2x3)
+    (:hidden (gold-at p1-1) (wumpus-at p1-2))
     (:hidden (gold-at p1-1) (wumpus-at p2-2))
     (:hidden (gold-at p1-2) (wumpus-at p2-2))
     (:hidden (gold-at p2-1) (wumpus-at p2-2))
